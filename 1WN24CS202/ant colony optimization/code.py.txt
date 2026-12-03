@@ -1,0 +1,62 @@
+
+import matplotlib.pyplot as plt
+import networkx as nx
+
+# Create the network graph
+G = nx.DiGraph()
+
+for node in graph:
+    G.add_node(node)
+
+for node in graph:
+    for neighbor, cost in graph[node].items():
+        G.add_edge(node, neighbor, weight=cost)
+
+# Position of routers
+pos = {
+    'A': (0, 1),
+    'B': (1, 2),
+    'C': (1, 0),
+    'D': (2, 1),
+    'E': (3, 1)
+}
+
+# Highlight the best route found by ACO
+best_edges = list(zip(best_path, best_path[1:])) if best_path else []
+
+edge_colors = [
+    'limegreen' if edge in best_edges else 'gray'
+    for edge in G.edges()
+]
+
+plt.figure(figsize=(9, 5))
+
+nx.draw(
+    G, pos,
+    with_labels=True,
+    node_color='skyblue',
+    node_size=1800,
+    font_size=14,
+    font_weight='bold',
+    edge_color=edge_colors,
+    width=2.5,
+    arrows=True,
+    arrowsize=20
+)
+
+# Display connection costs
+edge_labels = nx.get_edge_attributes(G, 'weight')
+nx.draw_networkx_edge_labels(
+    G, pos, edge_labels=edge_labels
+)
+
+plt.title("ACO Network Routing - Best Path in Green")
+plt.figtext(
+    0.5, 0.02,
+    f"Best route: {' -> '.join(best_path)}"
+    if best_path else "No route found",
+    ha='center'
+)
+plt.axis('off')
+plt.tight_layout()
+plt.show()

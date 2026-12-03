@@ -1,0 +1,65 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int n, m;
+    if (scanf("%d %d", &n, &m) != 2) return 0;
+
+    vector<vector<int>> adj(n + 1), radj(n + 1);
+    for (int i = 0; i < m; i++) {
+        int u, v;
+        scanf("%d %d", &u, &v);
+        adj[u].push_back(v);
+        radj[v].push_back(u);
+    }
+
+    // pass 1: finish order on the original graph
+    vector<int> order;
+    order.reserve(n);
+    vector<char> vis(n + 1, 0);
+    vector<int> it(n + 1, 0);
+    for (int s = 1; s <= n; s++) {
+        if (vis[s]) continue;
+        vector<int> st = {s};
+        vis[s] = 1;
+        while (!st.empty()) {
+            int u = st.back();
+            if (it[u] < (int)adj[u].size()) {
+                int v = adj[u][it[u]++];
+                if (!vis[v]) {
+                    vis[v] = 1;
+                    st.push_back(v);
+                }
+            } else {
+                order.push_back(u);   // u finishes
+                st.pop_back();
+            }
+        }
+    }
+
+    // pass 2: DFS on the transposed graph in decreasing finish time
+    fill(vis.begin(), vis.end(), 0);
+    int comps = 0, largest = 0;
+    for (int i = n - 1; i >= 0; i--) {
+        int s = order[i];
+        if (vis[s]) continue;
+        int size = 0;
+        vector<int> st = {s};
+        vis[s] = 1;
+        while (!st.empty()) {
+            int u = st.back();
+            st.pop_back();
+            size++;
+            for (int v : radj[u])
+                if (!vis[v]) {
+                    vis[v] = 1;
+                    st.push_back(v);
+                }
+        }
+        comps++;
+        largest = max(largest, size);
+    }
+
+    printf("%d %d\n", comps, largest);
+    return 0;
+}
